@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="PessoasApp.Api/PessoasApp.Api.csproj" />
+  <Project Path="PessoasApp.Blazor/PessoasApp.Blazor.csproj" />
+</Solution>

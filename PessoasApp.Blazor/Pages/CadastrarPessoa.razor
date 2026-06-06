@@ -1,0 +1,87 @@
+﻿@* Define uma rota de navegação *@
+@page "/cadastrar-pessoa"
+
+<h3>Cadastro de pessoas</h3>
+<p>Inclua registros de pessoas no sistema.</p>
+<hr />
+
+@if (!string.IsNullOrEmpty(mensagemSucesso))
+{
+    <div class="alert bg-success">
+        <strong>Sucesso!</strong> @mensagemSucesso
+    </div>
+}
+else if (!string.IsNullOrEmpty(mensagemErro))
+{
+    <div class="alert bg-danger">
+        <strong>Erro!</strong> @mensagemErro
+    </div>
+}
+
+@* Formulário *@
+<EditForm Model="@pessoaForm" OnValidSubmit="@OnSubmit">
+
+    @* Executando as validações *@
+    <DataAnnotationsValidator />
+
+    <div class="mb-3">
+        <label>Nome da pessoa:</label>
+        <InputText class="form-control" @bind-Value="pessoaForm.Nome" />
+        <div class="text-danger">
+            <ValidationMessage For="@(() => pessoaForm.Nome)" />
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label>Email da pessoa:</label>
+        <InputText class="form-control" @bind-Value="pessoaForm.Email" />
+        <div class="text-danger">
+            <ValidationMessage For="@(() => pessoaForm.Email)" />
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <input type="submit" value="Realizar cadastro" class="btn btn-success" />
+    </div>
+
+</EditForm>
+
+@using PessoasApp.Blazor.Forms
+
+@inject HttpClient Http
+
+@code {
+
+    //declarar o objeto da classe para capturar o formulário
+    private PessoaForm pessoaForm = new PessoaForm();
+
+    //mensagens
+    private string mensagemSucesso = string.Empty;
+    private string mensagemErro = string.Empty;
+
+    //método para capturar o evento de submit do formulário
+    protected async Task OnSubmit()
+    {
+        //limpar as mensagens
+        mensagemSucesso = string.Empty;
+        mensagemErro = string.Empty;
+
+        try
+        {
+            var response = await Http.PostAsJsonAsync("api/Pessoas", pessoaForm);
+            if (response.IsSuccessStatusCode)
+            {
+                mensagemSucesso = "Pessoa cadastrada com sucesso!";
+                pessoaForm = new PessoaForm();
+            }
+            else
+            {
+                mensagemErro = "Não foi possível realizar o cadastro.";
+            }
+        }
+        catch (Exception e)
+        {
+            mensagemErro = "Falha ao cadastrar pessoa.";
+        }
+    }
+}
